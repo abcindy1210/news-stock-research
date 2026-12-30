@@ -9,6 +9,7 @@
 - 官方盤後行情 endpoint：`/api/market/daily`，串接 TWSE 上市與 TPEx 上櫃每日行情
 - 可選 Supabase 寫入：使用服務端環境變數，透過來源 ID + 外部 ID 去重 upsert
 - Supabase 初始資料表與 RLS policies：`supabase/schema.sql`
+- 原子化紙上交易帳本：`supabase/simulation_ledger.sql`，以資料庫交易鎖定帳戶、檢查現金／持股並記錄成交
 - GitHub Actions 工作流程：平日台灣時間 13:40 擷取新聞、18:40 擷取上市櫃盤後行情，亦可手動執行
 
 目前已接入《轉角國際新聞 Daily Podcast》的公開 RSS；這是 Podcast 節目 feed，不代表已完整擷取《轉角國際》網站所有文字報導。官方 TWSE/TPEx 每日盤後行情擷取已建立，但尚未在正式部署環境完成端到端驗證。AI 新聞分析與模擬交易自動決策尚未完成。這些功能不會以假資料冒充已完成。
@@ -39,7 +40,7 @@ vercel dev
 
 GitHub Actions 會在平日台灣時間 13:40 與 18:40 分別呼叫受保護的新聞及盤後行情 POST endpoint。若 secrets 或 Vercel 環境變數尚未設定，工作流程會失敗或回報未設定；這不代表排程已經成功運作。
 
-建立 Supabase project 後，在 SQL Editor 檢查並執行 `supabase/schema.sql`。正式多人使用前，必須完成交易帳本的原子性驗證、身份驗證、資料來源管理與測試。
+建立 Supabase project 後，依序檢查並執行 `supabase/schema.sql` 與 `supabase/simulation_ledger.sql`。交易請由已登入使用者的 Supabase client 呼叫 `record_simulation_trade` RPC；不要用 service-role key 從瀏覽器呼叫。此 RPC 會鎖定帳戶列、驗證可用現金／持股、檢查行情參考時間不得晚於決策時間，並在同一資料庫交易中更新餘額、持倉及成交紀錄。手續費與證交稅由呼叫端傳入，必須依交易日適用規則計算；正式多人使用前仍需完整測試與安全審查。
 
 ## 研究資料品質
 

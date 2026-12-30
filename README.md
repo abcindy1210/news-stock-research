@@ -5,11 +5,12 @@
 ## 目前這個分支加入了什麼
 
 - Vercel serverless health endpoint：`/api/health`
-- RSS 擷取 endpoint：`/api/news/ingest`，目前擷取 BBC World 與 BBC Business 標題及來源時間
+- RSS 擷取 endpoint：`/api/news/ingest`，目前擷取 BBC World 與 BBC Business
+- 可選 Supabase 寫入：使用服務端環境變數，透過來源 ID + 外部 ID 去重 upsert
 - Supabase 初始資料表與 RLS policies：`supabase/schema.sql`
-- Node.js 20+ 專案設定
+- GitHub Actions 工作流程：平日台灣時間 13:40 觸發新聞擷取，亦可手動執行
 
-RSS endpoint 目前只回傳新聞資料，不會自動做 AI 分析、不會抓取臺股行情、不會寫入資料庫，也不會執行模擬交易。《轉角國際》尚未接入，需先確認可用且符合來源授權的 feed/API。這些功能不會以假資料冒充已完成。
+目前沒有 AI 新聞分析、臺股行情來源或模擬交易自動決策。《轉角國際》尚未接入，需先確認可用且符合來源授權的 feed/API。這些功能不會以假資料冒充已完成。
 
 ## 本機開發
 
@@ -22,14 +23,21 @@ vercel dev
 
 開啟：
 - `http://localhost:3000/api/health`
-- `http://localhost:3000/api/news/ingest`
+- `http://localhost:3000/api/news/ingest`（GET 僅擷取並回傳，不寫入）
 
-## Supabase
+## 設定雲端服務
 
-1. 建立 Supabase project。
-2. 在 SQL Editor 檢查並執行 `supabase/schema.sql`。
-3. 後續服務端整合才設定 `SUPABASE_URL` 與 `SUPABASE_SERVICE_ROLE_KEY`（只放在 Vercel server-side environment variables，絕不可放進前端）。
-4. 正式多人使用前，必須完成交易帳本的原子性驗證、身份驗證、資料來源管理與測試。
+在 Vercel 專案的 server-side environment variables 設定：
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`（僅限伺服器端，絕不可放入前端或提交至 Git）
+
+另在 GitHub repository Settings → Secrets and variables → Actions 新增：
+- `RESEARCH_API_URL`：Vercel 部署網站的根網址，例如正式部署網域，不要加上 endpoint 路徑
+- `RESEARCH_INGEST_TOKEN`：自行產生的長隨機字串；必須與 Vercel 的同名環境變數一致
+
+GitHub Actions 會在平日台灣時間 13:40 呼叫受保護的 POST endpoint。若 secrets 或 Vercel 環境變數尚未設定，工作流程會失敗或回報未設定；這不代表排程已經成功運作。
+
+建立 Supabase project 後，在 SQL Editor 檢查並執行 `supabase/schema.sql`。正式多人使用前，必須完成交易帳本的原子性驗證、身份驗證、資料來源管理與測試。
 
 ## 研究資料品質
 
@@ -45,4 +53,4 @@ vercel dev
 
 ## 部署狀態
 
-這個分支是後端基礎建置，不代表已完成雲端資料庫、AI 分析、臺股即時行情或每日自動研究。這些整合需要各服務的正式 API/憑證、資料授權及端到端測試。合併前請先檢查 Vercel 專案設定與部署結果。
+這個分支提供後端基礎與 BBC 新聞擷取流程。雲端資料庫寫入、每日排程都需要先完成上述環境設定並通過端到端測試。AI 分析、臺股行情、轉角國際及模擬交易尚未完成。合併前請先檢查 Vercel 專案設定與部署結果。

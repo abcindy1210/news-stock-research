@@ -1,0 +1,34 @@
+name: Daily Taiwan market data ingestion
+
+on:
+  schedule:
+    # 18:40 Asia/Taipei, Monday-Friday (10:40 UTC)
+    - cron: "40 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate required secrets
+        env:
+          API_URL: ${{ secrets.RESEARCH_API_URL }}
+          INGEST_TOKEN: ${{ secrets.RESEARCH_INGEST_TOKEN }}
+        run: |
+          test -n "$API_URL" || { echo "Missing RESEARCH_API_URL"; exit 1; }
+          test -n "$INGEST_TOKEN" || { echo "Missing RESEARCH_INGEST_TOKEN"; exit 1; }
+
+      - name: Trigger protected official-market ingestion endpoint
+        env:
+          API_URL: ${{ secrets.RESEARCH_API_URL }}
+          INGEST_TOKEN: ${{ secrets.RESEARCH_INGEST_TOKEN }}
+        run: |
+          response="$(curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $INGEST_TOKEN" \
+            --header "Content-Type: application/json" \
+            "${API_URL%/}/api/market/daily")"
+          echo "$response" | jq '{fetchedAt, count, results, persistence}'

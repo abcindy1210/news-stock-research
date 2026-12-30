@@ -6,11 +6,12 @@
 
 - Vercel serverless health endpoint：`/api/health`
 - RSS 擷取 endpoint：`/api/news/ingest`，目前擷取 BBC World、BBC Business，以及 udn Global《轉角國際新聞 Daily Podcast》公開 RSS
+- 官方盤後行情 endpoint：`/api/market/daily`，串接 TWSE 上市與 TPEx 上櫃每日行情
 - 可選 Supabase 寫入：使用服務端環境變數，透過來源 ID + 外部 ID 去重 upsert
 - Supabase 初始資料表與 RLS policies：`supabase/schema.sql`
-- GitHub Actions 工作流程：平日台灣時間 13:40 觸發新聞擷取，亦可手動執行
+- GitHub Actions 工作流程：平日台灣時間 13:40 擷取新聞、18:40 擷取上市櫃盤後行情，亦可手動執行
 
-目前已接入《轉角國際新聞 Daily Podcast》的公開 RSS；這是 Podcast 節目 feed，不代表已完整擷取《轉角國際》網站所有文字報導。AI 新聞分析、臺股行情來源及模擬交易自動決策尚未完成。這些功能不會以假資料冒充已完成。
+目前已接入《轉角國際新聞 Daily Podcast》的公開 RSS；這是 Podcast 節目 feed，不代表已完整擷取《轉角國際》網站所有文字報導。官方 TWSE/TPEx 每日盤後行情擷取已建立，但尚未在正式部署環境完成端到端驗證。AI 新聞分析與模擬交易自動決策尚未完成。這些功能不會以假資料冒充已完成。
 
 ## 本機開發
 
@@ -24,6 +25,7 @@ vercel dev
 開啟：
 - `http://localhost:3000/api/health`
 - `http://localhost:3000/api/news/ingest`（GET 僅擷取並回傳，不寫入）
+- `http://localhost:3000/api/market/daily`（GET 僅擷取並回傳，不寫入）
 
 ## 設定雲端服務
 
@@ -35,7 +37,7 @@ vercel dev
 - `RESEARCH_API_URL`：Vercel 部署網站的根網址，例如正式部署網域，不要加上 endpoint 路徑
 - `RESEARCH_INGEST_TOKEN`：自行產生的長隨機字串；必須與 Vercel 的同名環境變數一致
 
-GitHub Actions 會在平日台灣時間 13:40 呼叫受保護的 POST endpoint。若 secrets 或 Vercel 環境變數尚未設定，工作流程會失敗或回報未設定；這不代表排程已經成功運作。
+GitHub Actions 會在平日台灣時間 13:40 與 18:40 分別呼叫受保護的新聞及盤後行情 POST endpoint。若 secrets 或 Vercel 環境變數尚未設定，工作流程會失敗或回報未設定；這不代表排程已經成功運作。
 
 建立 Supabase project 後，在 SQL Editor 檢查並執行 `supabase/schema.sql`。正式多人使用前，必須完成交易帳本的原子性驗證、身份驗證、資料來源管理與測試。
 

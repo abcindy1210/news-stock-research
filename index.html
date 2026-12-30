@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f8fc">
+<title>新聞 × 台股研究實驗室</title>
+<style>
+:root{--navy:#173b68;--blue:#2878c7;--pale:#eaf3fc;--ink:#1c2b3a;--muted:#64748b;--line:#dce6f0;--bg:#f5f8fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#153b68,#2878c7);color:white;padding:24px 18px 28px}
+.wrap{max-width:1050px;margin:auto} .eyebrow{font-size:12px;letter-spacing:1.5px;opacity:.8;font-weight:700}
+h1{font-size:25px;margin:8px 0 6px}header p{margin:0;color:#dcecff;font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+nav button{border:0;background:#f0f5fa;color:#34516d;border-radius:20px;padding:10px 14px;white-space:nowrap;font-weight:650}
+nav button.active{background:var(--navy);color:white}
+main{max-width:1050px;margin:18px auto;padding:0 14px 40px}.notice{background:#fff8e7;border:1px solid #f3d99c;color:#785719;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 3px 12px #16395c08}
+.kpi small{color:var(--muted);display:block}.kpi strong{font-size:23px;display:block;margin-top:7px;color:var(--navy)}
+.section{display:none}.section.show{display:block}.heading{font-size:19px;margin:20px 0 12px}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+.pill{display:inline-block;border-radius:20px;background:var(--pale);color:#235b91;padding:4px 8px;font-size:11px;font-weight:700}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:white;color:var(--ink);font:inherit;margin:5px 0 12px}
+label{font-size:13px;color:#4b6075;font-weight:650}.btn{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 15px;font-weight:700}
+.chart{height:155px;display:flex;align-items:end;gap:8px;padding:15px 6px 0;border-bottom:1px solid var(--line)}
+.bar{flex:1;background:linear-gradient(#65a8e7,#2878c7);border-radius:6px 6px 0 0;min-height:12px}
+.statrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:22px}.card{padding:13px}table{min-width:540px}.tablewrap{overflow:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">RESEARCH LAB · FINTECH</div><h1>新聞 × 台股研究實驗室</h1><p>以 BBC 與《轉角國際》報導，研究國際事件與臺灣股市反應</p></div></header>
+<nav id="nav"><button class="active" data-tab="overview">總覽</button><button data-tab="events">新聞事件庫</button><button data-tab="forecast">AI 預測紀錄</button><button data-tab="trading">模擬交易</button><button data-tab="method">研究方法</button></nav>
+<main>
+<div class="notice"><b>原型展示提醒：</b>目前這是可部署的前端原型，畫面中的數字與事件為示範資料，並非即時行情或真實 AI 預測。尚未連接資料庫、新聞擷取或 AI API；請勿將示範數字當成投資依據。</div>
+<section id="overview" class="section show">
+<div class="grid">
+<div class="card kpi"><small>初始模擬資金</small><strong>NT$1,000,000</strong></div>
+<div class="card kpi"><small>目前總資產（示範）</small><strong>NT$1,000,000</strong></div>
+<div class="card kpi"><small>已建檔事件（示範）</small><strong id="eventCount">3</strong></div>
+<div class="card kpi"><small>交易原則</small><strong style="font-size:17px">現股・不融資</strong></div>
+</div>
+<div class="two"><div class="card"><h2 class="heading">模擬資產走勢</h2><div class="muted">示意圖，尚無真實交易資料</div><div class="chart"><div class="bar" style="height:42%"></div><div class="bar" style="height:49%"></div><div class="bar" style="height:45%"></div><div class="bar" style="height:58%"></div><div class="bar" style="height:54%"></div><div class="bar" style="height:68%"></div><div class="bar" style="height:65%"></div><div class="bar" style="height:75%"></div></div></div>
+<div class="card"><h2 class="heading">研究紀律</h2><div class="statrow"><span>只使用指定新聞來源</span><b>BBC／轉角國際</b></div><div class="statrow"><span>交易方式</span><b>現股、現金</b></div><div class="statrow"><span>無訊號時</span><b>記錄不交易</b></div><div class="statrow"><span>預測驗證</span><b>1／3／5 交易日</b></div></div></div>
+<h2 class="heading">近期事件（示範資料）</h2><div class="card tablewrap"><table><thead><tr><th>日期</th><th>來源</th><th>事件</th><th>初步影響</th></tr></thead><tbody id="recent"></tbody></table></div>
+</section>
+<section id="events" class="section"><h2 class="heading">新聞事件庫</h2><div class="card"><p class="muted">新增資料暫存於目前瀏覽器；重新整理或換裝置可能遺失。正式版將改接雲端資料庫。</p><label>事件標題</label><input id="evTitle" placeholder="輸入新聞事件標題"><label>來源</label><select id="evSource"><option>BBC</option><option>轉角國際</option></select><label>發布日期</label><input id="evDate" type="date"><label>可能影響產業／公司</label><input id="evSector" placeholder="例如：半導體、航運"><label>影響方向</label><select id="evImpact"><option>不確定</option><option>偏正面</option><option>偏負面</option></select><button class="btn" id="addEvent">新增事件</button></div><h2 class="heading">事件清單</h2><div class="card tablewrap"><table><thead><tr><th>日期</th><th>來源</th><th>事件</th><th>產業</th><th>方向</th></tr></thead><tbody id="eventsTable"></tbody></table></div></section>
+<section id="forecast" class="section"><h2 class="heading">AI 預測紀錄</h2><div class="card"><p>每筆預測應保存產生時間、引用新聞、預測方向、信心程度及 1／3／5 個交易日驗證結果。</p><div class="tablewrap"><table><thead><tr><th>預測時間</th><th>事件</th><th>標的／產業</th><th>方向</th><th>驗證</th></tr></thead><tbody><tr><td>示範</td><td>國際供應鏈消息</td><td>半導體</td><td><span class="pill">待判斷</span></td><td>尚未驗證</td></tr><tr><td>示範</td><td>能源價格波動</td><td>運輸</td><td><span class="pill">不確定</span></td><td>尚未驗證</td></tr></tbody></table></div></div></section>
+<section id="trading" class="section"><h2 class="heading">模擬交易帳本</h2><div class="grid"><div class="card kpi"><small>初始資金</small><strong>1,000,000</strong></div><div class="card kpi"><small>可用現金（原型）</small><strong>1,000,000</strong></div></div><div class="card" style="margin-top:12px"><h3>交易規則</h3><ul><li>僅臺灣上市櫃股票現股模擬交易。</li><li>禁止融資、融券及借款；買進總額不得超過可用現金。</li><li>盤後才出現的訊號，最早只能以下一交易日可查證價格作為成交依據。</li><li>價格或成交資料無法查證時，標記待確認，不虛構成交。</li><li>週末及休市日只做新聞整理，不模擬成交。</li><li>沒有可靠訊號時，明確記錄持有或不交易。</li></ul></div></section>
+<section id="method" class="section"><h2 class="heading">研究方法與資料治理</h2><div class="card"><h3>研究問題</h3><p>國際新聞事件是否與臺灣股市及相關產業的短期價格、成交量變化呈現可觀察關聯？</p><h3>新聞來源限制</h3><p>事件新聞僅使用 BBC 與《轉角國際》。市場價格、成交量及公司公告可使用臺灣證交所、櫃買中心與公司正式揭露資料。</p><h3>避免前視偏誤</h3><p>保存新聞發布時間、資料擷取時間、AI 預測時間與模擬決策時間。不得用事後價格或消息回推較早成交；預測結果不得事後修改。</p><h3>驗證方式</h3><p>以事件後第 1、3、5 個交易日觀察價格與成交量變化，並與大盤表現比較。需記錄樣本數、替代解釋及可能已提前反映的因素；相關不等於因果。</p><h3>目前限制</h3><p>此版本尚未連接即時新聞、官方行情 API、雲端資料庫或 AI 模型。正式研究紀錄應在後端完成時間戳與不可任意覆寫的版本保存。</p></div></section>
+<footer>新聞 × 台股研究實驗室｜研究用途，非投資建議</footer>
+</main>
+<script>
+const seed=[
+{date:"示範",source:"BBC",title:"全球供應鏈與科技產業動態",sector:"半導體",impact:"不確定"},
+{date:"示範",source:"轉角國際",title:"國際經貿政策變化",sector:"出口／電子",impact:"不確定"},
+{date:"示範",source:"BBC",title:"能源市場與運輸成本變化",sector:"航運／運輸",impact:"不確定"}];
+let events=[...seed];
+function render(){document.getElementById('eventsTable').innerHTML=events.map(e=>`<tr><td>${e.date}</td><td>${e.source}</td><td>${e.title}</td><td>${e.sector}</td><td>${e.impact}</td></tr>`).join('');document.getElementById('recent').innerHTML=events.slice(-3).reverse().map(e=>`<tr><td>${e.date}</td><td>${e.source}</td><td>${e.title}</td><td>${e.impact}</td></tr>`).join('');document.getElementById('eventCount').textContent=events.length}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('show'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('show')}));
+document.getElementById('addEvent').addEventListener('click',()=>{let title=document.getElementById('evTitle').value.trim();if(!title){alert('請先輸入事件標題');return}events.push({date:document.getElementById('evDate').value||'未填',source:document.getElementById('evSource').value,title,sector:document.getElementById('evSector').value||'未分類',impact:document.getElementById('evImpact').value});render();document.getElementById('evTitle').value='';alert('已加入本頁暫存清單（尚未雲端保存）')});render();
+</script></body></html>

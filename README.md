@@ -5,12 +5,12 @@
 ## 目前這個分支加入了什麼
 
 - Vercel serverless health endpoint：`/api/health`
-- RSS 擷取 endpoint：`/api/news/ingest`，目前擷取 BBC World 與 BBC Business
+- RSS 擷取 endpoint：`/api/news/ingest`，目前擷取 BBC World、BBC Business，以及 udn Global《轉角國際新聞 Daily Podcast》公開 RSS
 - 可選 Supabase 寫入：使用服務端環境變數，透過來源 ID + 外部 ID 去重 upsert
 - Supabase 初始資料表與 RLS policies：`supabase/schema.sql`
 - GitHub Actions 工作流程：平日台灣時間 13:40 觸發新聞擷取，亦可手動執行
 
-目前沒有 AI 新聞分析、臺股行情來源或模擬交易自動決策。《轉角國際》尚未接入，需先確認可用且符合來源授權的 feed/API。這些功能不會以假資料冒充已完成。
+目前已接入《轉角國際新聞 Daily Podcast》的公開 RSS；這是 Podcast 節目 feed，不代表已完整擷取《轉角國際》網站所有文字報導。AI 新聞分析、臺股行情來源及模擬交易自動決策尚未完成。這些功能不會以假資料冒充已完成。
 
 ## 本機開發
 
@@ -53,4 +53,4 @@ GitHub Actions 會在平日台灣時間 13:40 呼叫受保護的 POST endpoint�
 
 ## 部署狀態
 
-這個分支提供後端基礎與 BBC 新聞擷取流程。雲端資料庫寫入、每日排程都需要先完成上述環境設定並通過端到端測試。AI 分析、臺股行情、轉角國際及模擬交易尚未完成。合併前請先檢查 Vercel 專案設定與部署結果。
+這個分支提供後端基礎與 BBC 新聞擷取流程。雲端資料庫寫入、每日排程都需要先完成上述環境設定並通過端到端測試。AI 分析、臺股行情及模擬交易尚未完成；《轉角國際》目前僅接入 Daily Podcast RSS。合併前請先檢查 Vercel 專案設定與部署結果。

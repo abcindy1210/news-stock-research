@@ -1,6 +1,7 @@
 const SOURCES = [
   { id: "bbc-world", name: "BBC News - World", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
-  { id: "bbc-business", name: "BBC News - Business", url: "https://feeds.bbci.co.uk/news/business/rss.xml" }
+  { id: "bbc-business", name: "BBC News - Business", url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+  { id: "udn-global-daily", name: "udn Global 轉角國際新聞 Daily Podcast", url: "https://feeds.soundon.fm/podcasts/4f4a009b-d95b-4590-85cf-d5e050ead84e.xml" }
 ];
 
 function decodeXml(value) {

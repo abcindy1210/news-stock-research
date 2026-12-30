@@ -6,13 +6,14 @@
 
 - Vercel serverless health endpoint：`/api/health`
 - RSS 擷取 endpoint：`/api/news/ingest`，目前擷取 BBC World、BBC Business，以及 udn Global《轉角國際新聞 Daily Podcast》公開 RSS
+- AI 新聞影響分析 endpoint：`/api/news/analyze`，使用 OpenAI API 對已儲存新聞建立具時間戳的研究假設
 - 官方盤後行情 endpoint：`/api/market/daily`，串接 TWSE 上市與 TPEx 上櫃每日行情
 - 可選 Supabase 寫入：使用服務端環境變數，透過來源 ID + 外部 ID 去重 upsert
 - Supabase 初始資料表與 RLS policies：`supabase/schema.sql`
 - 原子化紙上交易帳本：`supabase/simulation_ledger.sql`，以資料庫交易鎖定帳戶、檢查現金／持股並記錄成交
 - GitHub Actions 工作流程：平日台灣時間 13:40 擷取新聞、18:40 擷取上市櫃盤後行情，亦可手動執行
 
-目前已接入《轉角國際新聞 Daily Podcast》的公開 RSS；這是 Podcast 節目 feed，不代表已完整擷取《轉角國際》網站所有文字報導。官方 TWSE/TPEx 每日盤後行情擷取已建立，但尚未在正式部署環境完成端到端驗證。AI 新聞分析與模擬交易自動決策尚未完成。這些功能不會以假資料冒充已完成。
+目前已接入《轉角國際新聞 Daily Podcast》的公開 RSS；這是 Podcast 節目 feed，不代表已完整擷取《轉角國際》網站所有文字報導。官方 TWSE/TPEx 每日盤後行情擷取與 AI 分析 endpoint 已建立，但均尚未在正式部署環境完成端到端驗證。這些功能不會以假資料冒充已完成。
 
 ## 本機開發
 
@@ -27,12 +28,15 @@ vercel dev
 - `http://localhost:3000/api/health`
 - `http://localhost:3000/api/news/ingest`（GET 僅擷取並回傳，不寫入）
 - `http://localhost:3000/api/market/daily`（GET 僅擷取並回傳，不寫入）
+- `POST http://localhost:3000/api/news/analyze`（需 Bearer token，JSON body：`{ "newsEventId": "<uuid>" }`）
 
 ## 設定雲端服務
 
 在 Vercel 專案的 server-side environment variables 設定：
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`（僅限伺服器端，絕不可放入前端或提交至 Git）
+- `OPENAI_API_KEY`（AI 分析 endpoint 使用；僅存放於 Vercel server-side environment variables）
+- `OPENAI_MODEL`（選填，預設 `gpt-4.1-mini`）
 
 另在 GitHub repository Settings → Secrets and variables → Actions 新增：
 - `RESEARCH_API_URL`：Vercel 部署網站的根網址，例如正式部署網域，不要加上 endpoint 路徑
@@ -56,4 +60,4 @@ GitHub Actions 會在平日台灣時間 13:40 與 18:40 分別呼叫受保護的
 
 ## 部署狀態
 
-這個分支提供後端基礎與 BBC 新聞擷取流程。雲端資料庫寫入、每日排程都需要先完成上述環境設定並通過端到端測試。AI 分析、臺股行情及模擬交易尚未完成；《轉角國際》目前僅接入 Daily Podcast RSS。合併前請先檢查 Vercel 專案設定與部署結果。
+這個分支提供後端基礎與 BBC 新聞擷取流程。雲端資料庫寫入、每日排程都需要先完成上述環境設定並通過端到端測試。AI 分析 endpoint 已建立但需設定 OpenAI key；臺股行情擷取 endpoint 已建立但需核對交易所即時回傳欄位；模擬交易 RPC 需套用 SQL 並經測試。《轉角國際》目前僅接入 Daily Podcast RSS。合併前請先檢查 Vercel 專案設定與部署結果。

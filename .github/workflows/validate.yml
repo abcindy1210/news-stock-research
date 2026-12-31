@@ -1,0 +1,26 @@
+name: Validate backend
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, build/automation-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check api/health.js
+          node --check api/news/ingest.js
+          node --check api/news/analyze.js
+          node --check api/market/daily.js

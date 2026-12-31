@@ -22,7 +22,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;
 <header><div class="wrap"><div class="eyebrow">RESEARCH LAB · FINTECH</div><h1>新聞 × 台股研究實驗室</h1><p>以 BBC 與《轉角國際》報導，研究國際事件與臺灣股市反應</p></div></header>
 <nav id="nav"><button class="active" data-tab="overview">總覽</button><button data-tab="events">新聞事件庫</button><button data-tab="forecast">AI 預測紀錄</button><button data-tab="trading">模擬交易</button><button data-tab="method">研究方法</button></nav>
 <main>
-<div class="notice"><b>資料狀態：</b>這是可部署的前端研究工具。資料會保存在目前瀏覽器（localStorage），不是雲端資料庫；目前不會自動抓取新聞、行情或呼叫 AI。所有新增資料都會標示為人工建檔，請勿把示範資料當成真實市場資訊。</div>
+<div class="notice" id="systemStatus"><b>系統狀態：</b>正在連線後端服務。新聞可由 BBC 與《轉角國際》公開 RSS 擷取；資料庫與 AI 分析是否可用，會依伺服器設定顯示。交易仍是紙上模擬，不會送出真實委託。</div>
 <section id="overview" class="section show">
 <div class="grid">
 <div class="card kpi"><small>初始模擬資金</small><strong id="initialKpi">NT$1,000,000</strong></div>
@@ -31,7 +31,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;
 <div class="card kpi"><small>模擬交易筆數</small><strong id="tradeCount">0</strong></div>
 </div>
 <div class="two" style="margin-top:12px"><div class="card"><h2 class="heading">資產紀錄</h2><p class="muted">尚未建立每日資產快照；不繪製虛構績效曲線。</p><div id="assetNote" class="empty">新增交易後，請以交易紀錄與持倉資料核對資產。</div></div><div class="card"><h2 class="heading">研究紀律</h2><div class="statrow"><span>新聞來源</span><b>BBC／轉角國際</b></div><div class="statrow"><span>交易方式</span><b>現股、現金</b></div><div class="statrow"><span>無可靠訊號</span><b>記錄不交易</b></div><div class="statrow"><span>驗證期間</span><b>1／3／5 交易日</b></div></div></div>
-<h2 class="heading">最近建檔事件</h2><div class="card tablewrap"><table><thead><tr><th>發布日期</th><th>來源</th><th>事件</th><th>產業</th><th>方向</th></tr></thead><tbody id="recent"></tbody></table></div>
+<div class="card" style="margin-top:12px"><div class="actions"><button class="btn" id="fetchNews">抓取最新新聞</button><button class="btn secondary" id="fetchMarket">更新臺股行情</button></div><p class="small" id="fetchStatus">尚未執行資料擷取。擷取時間與來源狀態會顯示於此。</p></div><h2 class="heading">最近建檔事件</h2><div class="card tablewrap"><table><thead><tr><th>發布日期</th><th>來源</th><th>事件</th><th>產業</th><th>方向</th></tr></thead><tbody id="recent"></tbody></table></div><h2 class="heading">最新官方行情快照</h2><div class="card tablewrap"><table><thead><tr><th>市場</th><th>代號</th><th>開盤</th><th>最高</th><th>最低</th><th>收盤</th><th>成交量</th></tr></thead><tbody id="marketTable"><tr><td colspan="7" class="empty">尚未擷取行情</td></tr></tbody></table></div>
 </section>
 <section id="events" class="section"><h2 class="heading">新增新聞事件</h2><div class="card"><div class="formgrid">
 <div class="full"><label>新聞標題</label><input id="evTitle" placeholder="貼上新聞標題"></div>
@@ -42,7 +42,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;
 <div><label>初步影響方向</label><select id="evImpact"><option>不確定</option><option>偏正面</option><option>偏負面</option></select></div>
 <div class="full"><label>事件摘要／可查證事實</label><textarea id="evSummary" rows="3" placeholder="只寫報導中可查證的內容"></textarea></div></div><button class="btn" id="addEvent">儲存事件</button></div>
 <h2 class="heading">事件清單</h2><div class="card tablewrap"><table><thead><tr><th>日期</th><th>來源</th><th>事件</th><th>產業</th><th>方向</th><th>操作</th></tr></thead><tbody id="eventsTable"></tbody></table></div></section>
-<section id="forecast" class="section"><h2 class="heading">AI 預測紀錄（人工輸入）</h2><div class="card"><p class="muted">此頁不會假裝 AI 已經分析。你可以先保存研究者或外部模型產生的預測，之後再接入正式 AI API。</p><div class="formgrid"><div><label>預測時間</label><input id="fcTime" type="datetime-local"></div><div><label>關聯事件</label><select id="fcEvent"></select></div><div><label>標的／產業</label><input id="fcTarget" placeholder="例如：台積電／半導體"></div><div><label>預測方向</label><select id="fcDirection"><option>不確定</option><option>偏正面</option><option>偏負面</option></select></div><div><label>信心程度（0–100）</label><input id="fcConfidence" type="number" min="0" max="100" value="50"></div><div><label>預測期間</label><select id="fcWindow"><option>1 個交易日</option><option>3 個交易日</option><option>5 個交易日</option></select></div><div class="full"><label>判斷理由／替代解釋</label><textarea id="fcReason" rows="3"></textarea></div></div><button class="btn" id="addForecast">儲存預測</button></div><h2 class="heading">預測紀錄</h2><div class="card tablewrap"><table><thead><tr><th>時間</th><th>事件</th><th>標的／產業</th><th>方向</th><th>信心</th><th>期間</th></tr></thead><tbody id="forecastTable"></tbody></table></div></section>
+<section id="forecast" class="section"><h2 class="heading">AI 預測紀錄</h2><div class="card"><p class="muted">AI 分析需要伺服器已設定 OpenAI 與 Supabase 金鑰。分析結果屬研究假設，不是買賣指令。若未完成雲端設定，仍可手動保存研究者預測。</p><div class="formgrid"><div><label>預測時間</label><input id="fcTime" type="datetime-local"></div><div><label>關聯事件</label><select id="fcEvent"></select></div><div><label>標的／產業</label><input id="fcTarget" placeholder="例如：台積電／半導體"></div><div><label>預測方向</label><select id="fcDirection"><option>不確定</option><option>偏正面</option><option>偏負面</option></select></div><div><label>信心程度（0–100）</label><input id="fcConfidence" type="number" min="0" max="100" value="50"></div><div><label>預測期間</label><select id="fcWindow"><option>1 個交易日</option><option>3 個交易日</option><option>5 個交易日</option></select></div><div class="full"><label>判斷理由／替代解釋</label><textarea id="fcReason" rows="3"></textarea></div></div><button class="btn" id="addForecast">儲存預測</button></div><h2 class="heading">預測紀錄</h2><div class="card tablewrap"><table><thead><tr><th>時間</th><th>事件</th><th>標的／產業</th><th>方向</th><th>信心</th><th>期間</th></tr></thead><tbody id="forecastTable"></tbody></table></div></section>
 <section id="trading" class="section"><h2 class="heading">模擬交易帳本</h2><div class="grid"><div class="card kpi"><small>初始資金</small><strong>NT$1,000,000</strong></div><div class="card kpi"><small>可用現金</small><strong id="cashKpi">NT$1,000,000</strong></div><div class="card kpi"><small>持倉成本</small><strong id="costKpi">NT$0</strong></div><div class="card kpi"><small>已實現損益（未扣完整稅費）</small><strong id="pnlKpi">NT$0</strong></div></div>
 <div class="card" style="margin-top:12px"><h3>新增模擬交易</h3><div class="formgrid"><div><label>交易日期</label><input id="trDate" type="date"></div><div><label>股票代號</label><input id="trSymbol" placeholder="例如：2330"></div><div><label>股票名稱</label><input id="trName" placeholder="例如：台積電"></div><div><label>買進／賣出</label><select id="trSide"><option value="buy">買進</option><option value="sell">賣出</option></select></div><div><label>股數</label><input id="trQty" type="number" min="1" step="1"></div><div><label>成交價（元）</label><input id="trPrice" type="number" min="0.01" step="0.01"></div><div class="full"><label>成交依據／資料來源與時間</label><input id="trBasis" placeholder="例：證交所歷史行情；請填可查證價格與時間"></div></div><button class="btn" id="addTrade">記錄模擬交易</button><p class="small">買進會檢查可用現金；賣出會檢查持股數。此簡化帳本未自動抓行情，也未完整計算手續費、證交稅及零股／交易單位規則。</p></div>
 <h2 class="heading">持倉</h2><div class="card tablewrap"><table><thead><tr><th>代號</th><th>名稱</th><th>股數</th><th>平均成本</th><th>成本總額</th></tr></thead><tbody id="positionsTable"></tbody></table></div>
@@ -54,6 +54,36 @@ input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;
 </main>
 <script>
 const KEY='news_stock_lab_v2', INITIAL=1000000;
+let latestMarket=[];
+const systemStatus=document.getElementById('systemStatus');
+async function checkBackend(){
+ try{const r=await fetch('/api/health',{cache:'no-store'});const d=await r.json();systemStatus.innerHTML='<b>後端連線：</b>'+(d.ok?'已連線；':'無法確認；')+esc(d.message||d.service||'')+'。新聞與行情擷取請使用下方按鈕。';}
+ catch(e){systemStatus.innerHTML='<b>後端連線：</b>目前無法連線，請稍後重試。';}
+}
+async function fetchNews(){
+ const btn=document.getElementById('fetchNews'),out=document.getElementById('fetchStatus');btn.disabled=true;btn.textContent='擷取中…';
+ try{
+  const r=await fetch('/api/news/ingest',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'新聞來源連線失敗');
+  const items=d.items||[];let added=0;
+  for(const item of items){if(!db.events.some(e=>e.url===item.url||e.id===item.external_id)){db.events.push({id:crypto.randomUUID(),title:item.title,source:item.source_id.startsWith('bbc')?'BBC':'轉角國際',date:item.published_at?item.published_at.slice(0,10):'未提供',url:item.url,sector:'待分析',impact:'不確定',summary:'來源 RSS 未提供可用摘要',origin:'RSS自動擷取',publishedAt:item.published_at,fetchedAt:item.fetched_at});added++;}}
+  localStorage.setItem(KEY,JSON.stringify(db));render();
+  const failed=(d.sourceResults||[]).filter(x=>!x.ok);out.textContent='擷取完成：取得 '+items.length+' 則，新增 '+added+' 則；'+(failed.length?'失敗來源：'+failed.map(x=>x.sourceId).join('、'):'所有新聞來源連線成功')+'。擷取時間 '+new Date(d.fetchedAt).toLocaleString('zh-TW');
+  alert('新聞擷取完成，新增 '+added+' 則。新聞已保存於目前裝置；尚未確認雲端資料庫寫入。');
+ }catch(e){out.textContent='新聞擷取失敗：'+e.message;alert('新聞擷取失敗：'+e.message);}
+ finally{btn.disabled=false;btn.textContent='抓取最新新聞';}
+}
+async function fetchMarket(){
+ const btn=document.getElementById('fetchMarket'),out=document.getElementById('fetchStatus');btn.disabled=true;btn.textContent='更新中…';
+ try{
+  const r=await fetch('/api/market/daily',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'行情來源連線失敗');
+  latestMarket=d.bars||[];const body=document.getElementById('marketTable');
+  body.innerHTML=latestMarket.slice(0,100).map(x=>'<tr><td>'+esc(x.market)+'</td><td>'+esc(x.ticker)+'</td><td>'+esc(x.open??'—')+'</td><td>'+esc(x.high??'—')+'</td><td>'+esc(x.low??'—')+'</td><td>'+esc(x.close??'—')+'</td><td>'+esc(x.volume??'—')+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">來源未回傳可用行情資料，請檢查 API 欄位格式。</td></tr>';
+  out.textContent='行情擷取時間 '+new Date(d.fetchedAt).toLocaleString('zh-TW')+'；共 '+(d.count||0)+' 筆。這是官方日資料快照，不是盤中即時報價。';
+ }catch(e){out.textContent='行情更新失敗：'+e.message;alert('行情更新失敗：'+e.message);}
+ finally{btn.disabled=false;btn.textContent='更新臺股行情';}
+}
+document.getElementById('fetchNews').addEventListener('click',fetchNews);
+document.getElementById('fetchMarket').addEventListener('click',fetchMarket);
 let db=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{events:[],forecasts:[],trades:[],noTrades:[]}}catch(e){return{events:[],forecasts:[],trades:[],noTrades:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
@@ -81,5 +111,5 @@ document.getElementById('addTrade').onclick=()=>{let symbol=trSymbol.value.trim(
 document.getElementById('addNoTrade').onclick=()=>{if(!noTradeReason.value.trim())return alert('請填寫不交易原因');db.noTrades.push({date:noTradeDate.value||new Date().toISOString().slice(0,10),reason:noTradeReason.value.trim()});noTradeReason.value='';save()};
 document.getElementById('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='news-stock-research-backup.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('clearData').onclick=()=>{if(confirm('確定清除這台裝置上的所有研究資料？此操作無法復原，請先匯出備份。')){db={events:[],forecasts:[],trades:[],noTrades:[]};save()}};
-render();
+render();checkBackend();
 </script></body></html>

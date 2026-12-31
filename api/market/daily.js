@@ -47,6 +47,13 @@ function marketDate(row) {
   if (!raw) return null;
   const digits = String(raw).replace(/[^0-9]/g, "");
   if (digits.length === 8) return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}T00:00:00+08:00`;
+  // TWSE feeds may encode ROC dates without separators, e.g. 1140901.
+  if (digits.length === 7) {
+    const year = Number(digits.slice(0, 3)) + 1911;
+    const month = digits.slice(3, 5);
+    const day = digits.slice(5, 7);
+    return `${year}-${month}-${day}T00:00:00+08:00`;
+  }
   const roc = String(raw).match(/^(\d{2,3})[/-](\d{1,2})[/-](\d{1,2})$/);
   if (roc) return `${Number(roc[1]) + 1911}-${roc[2].padStart(2, "0")}-${roc[3].padStart(2, "0")}T00:00:00+08:00`;
   return null;

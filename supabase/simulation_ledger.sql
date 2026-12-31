@@ -15,6 +15,12 @@ alter table public.simulation_positions enable row level security;
 drop policy if exists "Users read own positions" on public.simulation_positions;
 create policy "Users read own positions" on public.simulation_positions
   for select to authenticated using (auth.uid() = owner_id);
+drop policy if exists "Users create own positions" on public.simulation_positions;
+create policy "Users create own positions" on public.simulation_positions
+  for insert to authenticated with check (auth.uid() = owner_id);
+drop policy if exists "Users update own positions" on public.simulation_positions;
+create policy "Users update own positions" on public.simulation_positions
+  for update to authenticated using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
 
 create or replace function public.record_simulation_trade(
   p_portfolio_id uuid,
@@ -45,10 +51,13 @@ declare
 begin
   if v_owner is null then raise exception 'Authentication required'; end if;
   if p_ticker is null or length(trim(p_ticker)) = 0 then raise exception 'Ticker is required'; end if;
-  if p_side not in ('buy', 'sell') then raise exception 'Side must be buy or sell'; end if;
-  if p_quantity is null or p_quantity <= 0 then raise exception 'Quantity must be positive'; end if;
+  if p_side is null or p_side not in ('buy', 'sell') then raise exception 'Side must be buy or sell'; end if;
+  if p_quantity is null or p_quantity <= 0 or p_quantity > 2147483647 then raise exception 'Quantity must be between 1 and 2147483647'; end if;
   if p_price is null or p_price <= 0 then raise exception 'Price must be positive'; end if;
   if coalesce(p_fees, 0) < 0 or coalesce(p_tax, 0) < 0 then raise exception 'Fees and tax cannot be negative'; end if;
+  if p_decision_at is null or p_executed_at is null or p_reference_price_time is null then
+    raise exception 'Decision, execution, and reference-price timestamps are required';
+  end if;
   if p_reference_price_time > p_decision_at then raise exception 'Look-ahead bias: reference price is later than decision time'; end if;
   if p_executed_at < p_decision_at then raise exception 'Execution cannot precede decision time'; end if;
 
